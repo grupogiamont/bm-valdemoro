@@ -1,0 +1,211 @@
+{
+  "_nota": "Contenido PROVISIONAL de la experiencia inmersiva. Al llegar el storyboard solo se cambia este archivo, los vídeos y los fotogramas.",
+  "acto1": {
+    "video_horizontal": "video/portada-16x9.mp4",
+    "video_vertical": "video/portada-movil.mp4",
+    "poster": "video/poster.jpg",
+    "duracion": 42,
+    "esloganes": [
+      {
+        "inicio": 0,
+        "fin": 6,
+        "texto": "El balonmano de Valdemoro",
+        "destacado": "empieza aquí"
+      },
+      {
+        "inicio": 6,
+        "fin": 12,
+        "texto": "Nueve equipos,",
+        "destacado": "un solo escudo"
+      },
+      {
+        "inicio": 12,
+        "fin": 18,
+        "texto": "La cantera femenina",
+        "destacado": "que más crece"
+      },
+      {
+        "inicio": 18,
+        "fin": 24,
+        "texto": "De la pista",
+        "destacado": "a la arena"
+      },
+      {
+        "inicio": 24,
+        "fin": 30,
+        "texto": "Aquí nadie",
+        "destacado": "gana solo"
+      },
+      {
+        "inicio": 30,
+        "fin": 36,
+        "texto": "Tu primer pase",
+        "destacado": "te está esperando"
+      },
+      {
+        "inicio": 36,
+        "fin": 42,
+        "texto": "Desliza y entra",
+        "destacado": "en el pabellón"
+      }
+    ],
+    "_nota_video": "Bucle de 5 s (Seedance 2.5, 2026-11-17). Los eslóganes usan un reloj interno de «duracion» segundos."
+  },
+  "acto2": {
+    "_nota": "Plano de Seedance 2.5 (2026-11-18): 5 s a 24 fps = 121 fotogramas, base 0. Fintas f0-40, salto y lanzamiento f40-64, parada fallida f64-80, celebración f80-95, corte a la vista aérea (= CAM_FINAL) f96-120.",
+    "carpetas": {
+      "escritorio": "secuencia/1280/",
+      "movil": "secuencia/832/"
+    },
+    "ancho_movil": 900,
+    "fotogramas": 121,
+    "prefijo": "f",
+    "extension": ".webp",
+    "precarga_inicial": 24,
+    "alto_scroll_vh": 450,
+    "textos": [
+      {
+        "desde": 0.03,
+        "hasta": 0.3,
+        "texto": "Nadie lo para"
+      },
+      {
+        "desde": 0.36,
+        "hasta": 0.52,
+        "texto": "Un salto. Un disparo."
+      },
+      {
+        "desde": 0.62,
+        "hasta": 0.77,
+        "texto": "¡Gol!"
+      },
+      {
+        "desde": 0.84,
+        "hasta": 1.0,
+        "texto": "Bienvenido al Samaranch"
+      }
+    ],
+    "insignia": {
+      "desde": 0.04,
+      "hasta": 0.3,
+      "dorsal": "11",
+      "texto": "BM Valdemoro"
+    },
+    "fundido_3d": {
+      "_nota": "El último tramo del acto 2 se desvanece sobre el pabellón 3D (vista inicial = CAM_FINAL)",
+      "desde": 0.93
+    },
+    "destello": {
+      "_nota": "Corte entre f0095 y f0096 (95,5/120 = 0,796); ancho = medio recorrido del destello",
+      "centro": 0.796,
+      "ancho": 0.035
+    },
+    "foco_vertical": {
+      "_nota": "En pantallas verticales el vídeo se recorta: [fotograma, x del 11 en el vídeo (0 = izquierda, 1 = derecha)], interpolado entre puntos",
+      "puntos": [
+        [
+          0,
+          0.33
+        ],
+        [
+          8,
+          0.36
+        ],
+        [
+          16,
+          0.5
+        ],
+        [
+          24,
+          0.6
+        ],
+        [
+          48,
+          0.6
+        ],
+        [
+          56,
+          0.67
+        ],
+        [
+          64,
+          0.72
+        ],
+        [
+          72,
+          0.7
+        ],
+        [
+          80,
+          0.65
+        ],
+        [
+          95,
+          0.6
+        ],
+        [
+          96,
+          0.55
+        ],
+        [
+          120,
+          0.55
+        ]
+      ]
+    },
+    "franjas": {
+      "_nota": "Franjas de cine (pantallas apaisadas): se abren desde «abren» hasta el inicio del fundido al 3D",
+      "abren": 0.84
+    }
+  },
+  "acto3": {
+    "bienvenida": "Bienvenido al pabellón",
+    "indicacion": "Toca los elementos que brillan para descubrir el club.",
+    "puntos": [
+      {
+        "id": "banquillo",
+        "elemento": "Banquillo local",
+        "titulo": "Equipos y categorías",
+        "texto": "Nueve equipos federados en la Federación Madrileña, todos de categoría infantil: Segunda Infantil Femenina (2), Segunda Infantil (2), Tercera Infantil (2) e Infantil Femenina de Playa (3). Horarios: [pendiente].",
+        "accion": {
+          "texto": "Ver equipos",
+          "enlace": "../#equipos"
+        }
+      },
+      {
+        "id": "gradas",
+        "elemento": "Gradas",
+        "titulo": "Nuestros valores",
+        "texto": "Trabajo en equipo, respeto, compañerismo y hábitos saludables. Desde la grada se anima a los dos equipos.",
+        "accion": {
+          "texto": "Más sobre el club",
+          "enlace": "../#valores"
+        }
+      },
+      {
+        "id": "marcador",
+        "elemento": "Marcador",
+        "titulo": "El club en cifras",
+        "texto": "9 equipos · 5 femeninos · 2 modalidades: pista y playa · 1 pabellón: el Juan Antonio Samaranch.",
+        "accion": null
+      },
+      {
+        "id": "porteria",
+        "elemento": "Portería",
+        "titulo": "Ven a probar",
+        "texto": "¿Nunca has jugado? Perfecto: todos empezamos con el primer pase. Déjanos tus datos y te contamos qué equipo encaja contigo.",
+        "accion": {
+          "texto": "Quiero probar",
+          "enlace": "../#inscripcion"
+        }
+      },
+      {
+        "id": "playa",
+        "elemento": "Acceso a la arena",
+        "titulo": "Balonmano playa",
+        "texto": "Tres equipos infantiles femeninos compiten en arena. Más ritmo, más espectáculo y temporada de verano.",
+        "accion": null
+      }
+    ]
+  }
+}

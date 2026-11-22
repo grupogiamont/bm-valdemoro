@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<base href="inmersiva/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BM Valdemoro · El balonmano de Valdemoro empieza aquí</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Demo de experiencia inmersiva para el Club Balonmano Valdemoro, propuesta de Ozain Giannelli. No es la web oficial del club.">
+<meta name="theme-color" content="#071340">
+<link rel="icon" type="image/svg+xml" href="../escudo.svg">
+<link rel="preload" href="config.json?v=20261121c" as="fetch" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #1D4ED8; --azul-noche: #0B1E5B; --azul-tinta: #071340;
+    --rosa: #EC4899; --amarillo: #FACC15; --blanco: #FFFFFF; --texto-suave: #C7D2FE;
+    --rosa-accion: #D1246F;   /* fondo de botones: 5,0:1 con texto blanco */
+    --rosa-accion-hover: #B81E61;
+    --rosa-texto: #F472B6;    /* texto rosa sobre azul noche: 5,9:1 */
+    --tinta-fondo: #050D2E; --niebla: #E8EDF7; --cielo-claro: #DCE4F5; --gris-claro: #F1F5F9;
+    --texto-oscuro: #0F172A; --gris-texto: #475569;
+    --linea: rgba(255,255,255,.14); --linea-fuerte: rgba(255,255,255,.28);
+  }
+  ::selection { background: var(--rosa-accion); color: var(--blanco); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--azul-tinta); color: var(--blanco); }
+  body { font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  .oswald { font-family: Oswald, Impact, "Arial Narrow", sans-serif; text-transform: uppercase; }
+
+  .demo {
+    position: relative; z-index: 30; background: var(--amarillo); color: var(--azul-tinta);
+    font-size: .8rem; font-weight: 700; text-align: center; padding: .45rem 1rem;
+  }
+  header {
+    position: fixed; top: 30px; left: 0; right: 0; z-index: 25;
+    display: flex; align-items: center; justify-content: space-between; padding: 14px 20px;
+    pointer-events: none;
+  }
+  header > * { pointer-events: auto; }
+  .marca { display: flex; align-items: center; gap: .55rem; color: inherit; text-decoration: none; font-family: Oswald, sans-serif; font-weight: 700; letter-spacing: .06em; text-shadow: 0 2px 10px rgba(0,0,0,.4); }
+  .marca img { width: 30px; height: 30px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.3rem; border-radius: 999px; border: 0; cursor: pointer;
+    font-family: Oswald, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; font-size: .95rem; text-decoration: none;
+    background: var(--rosa-accion); color: var(--blanco); box-shadow: 0 8px 18px -10px rgba(5,13,46,.7); transition: transform .15s ease, background-color .15s ease;
+  }
+  .btn:hover { background: var(--rosa-accion-hover); }
+  .btn:active { transform: scale(.97); }
+  :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+
+  /* ── Acto 1: vídeo de portada ── */
+  #acto1 { position: relative; height: 100svh; min-height: 520px; overflow: hidden; background: var(--azul-noche); }
+  #acto1 video, #acto1 .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 66% 50%; /* el 11 está a la derecha del encuadre: en vertical queda centrado */ }
+  #acto1 .velo { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,19,64,.35) 0%, transparent 35%, rgba(7,19,64,.75) 100%); }
+  .insignia {
+    position: absolute; top: 84px; left: 20px; z-index: 5; display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 999px; background: rgba(7,19,64,.8); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.2); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  }
+  .insignia::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rosa); }
+  .pausa {
+    position: absolute; top: 80px; right: 20px; z-index: 5; width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
+    background: rgba(7,19,64,.8); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.25); color: var(--blanco);
+    display: grid; place-items: center;
+  }
+  /* Botón de sonido: en la cabecera fija, visible en todos los actos */
+  .acciones-cab { display: flex; align-items: center; gap: 10px; }
+  .sonido {
+    flex: none; width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
+    background: rgba(7,19,64,.8); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.25); color: var(--blanco);
+    display: grid; place-items: center;
+  }
+  .sonido[aria-pressed="true"] { background: var(--rosa); border-color: transparent; }
+  .esloganes { position: absolute; left: 20px; right: 20px; bottom: 96px; z-index: 5; max-width: 900px; }
+  .eslogan {
+    font-family: Oswald, Impact, sans-serif; text-transform: uppercase; font-weight: 700; line-height: .95;
+    font-size: clamp(2.4rem, 8vw, 5.4rem); text-shadow: 0 6px 30px rgba(0,0,0,.45);
+    opacity: 0; transform: translateY(24px); transition: opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .eslogan.visible { opacity: 1; transform: none; }
+  .eslogan em { font-style: normal; color: var(--rosa); display: block; }
+  .puntos { position: absolute; bottom: 40px; left: 20px; z-index: 5; display: flex; gap: 8px; }
+  .puntos { bottom: 31px; }
+  /* Zona táctil de 26 × 24 px; la barra visible sigue siendo de 6 px */
+  .puntos button { width: 26px; height: 24px; padding: 0; border: 0; cursor: pointer; background: transparent; position: relative; }
+  .puntos button::before, .puntos button i { position: absolute; left: 0; right: 0; top: 9px; height: 6px; border-radius: 3px; }
+  .puntos button::before { content: ""; background: rgba(255,255,255,.35); }
+  .puntos button[aria-current="true"] { width: 46px; }
+  .puntos button[aria-current="true"]::before { background: rgba(255,255,255,.25); }
+  .puntos button i { transform-origin: left; transform: scaleX(0); background: var(--rosa); }
+  .desliza { position: absolute; bottom: 36px; right: 20px; z-index: 5; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--texto-suave); }
+  .desliza::after {
+    content: ""; display: inline-block; width: .45em; height: .45em; margin-left: .6em; vertical-align: .2em;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+    animation: bajar 1.6s ease-in-out infinite;
+  }
+  @keyframes bajar { 50% { transform: translateY(4px) rotate(45deg); } }
+
+  /* ── Acto 2: secuencia controlada por scroll ── */
+  /* El acto 2 va por encima del 3: el pabellón (acto 3) sube 100svh y queda detrás del último tramo,
+     para que el último fotograma se funda sobre la escena 3D. */
+  /* pointer-events: la sección no captura clics; solo la escena fija mientras se ve (app.js la desactiva al fundirse) */
+  #acto2 { position: relative; z-index: 2; pointer-events: none; }
+  #acto2 .fijo { pointer-events: auto; }
+  #acto2 .fijo { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--azul-tinta); will-change: opacity; }
+  #acto2 canvas { width: 100%; height: 100%; display: block; }
+  #acto2 .texto2 {
+    position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 900px); text-align: center;
+    font-family: Oswald, sans-serif; font-weight: 700; text-transform: uppercase; font-size: clamp(2rem, 7vw, 4.6rem); line-height: 1;
+    text-shadow: 0 6px 30px rgba(0,0,0,.5); opacity: 0; transition: opacity .35s ease;
+  }
+  /* Insignia del 11 con el lobo y el escudo (Wan no dibuja el dorsal ni el lobo en la camiseta) */
+  #acto2 .insignia2 {
+    position: absolute; z-index: 3; left: 20px; bottom: 28px; display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px 10px 10px; border-radius: 18px; background: rgba(7,19,64,.72); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.18); opacity: 0; transform: translateY(12px); transition: opacity .4s ease, transform .4s ease;
+  }
+  #acto2 .insignia2.visible { opacity: 1; transform: none; }
+  /* Acabado de cine: viñeta suave y franjas negras (solo en pantallas apaisadas) que se abren antes del pabellón.
+     --franja la calcula app.js (0 = abiertas, 1 = cerradas) */
+  #acto2 .cine { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(5,13,46,.45) 100%); }
+  #acto2 .cine::before, #acto2 .cine::after { content: ""; position: absolute; left: 0; right: 0; height: 9svh; background: var(--tinta-fondo);
+    transition: transform .2s linear; }
+  #acto2 .cine::before { top: 0; transform: translateY(calc((var(--franja, 1) - 1) * 100%)); }
+  #acto2 .cine::after { bottom: 0; transform: translateY(calc((1 - var(--franja, 1)) * 100%)); }
+  @media (max-aspect-ratio: 1/1) { #acto2 .cine::before, #acto2 .cine::after { display: none; } }
+  /* Destello blanco con el escudo: tapa el corte entre la celebración y la vista aérea */
+  #acto2 .destello2 {
+    position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 50% 50%, var(--blanco) 0 35%, rgba(255,246,230,.92) 70%, rgba(255,236,210,.8) 100%);
+  }
+  #acto2 .destello2 img { width: min(240px, 46vw); height: auto; filter: drop-shadow(0 12px 30px rgba(7,19,64,.35)); }
+  #acto2 .insignia2 .lobo { width: 52px; height: 52px; padding: 4px; border-radius: 12px; background: var(--niebla); }
+  #acto2 .insignia2 .escudo { width: 28px; height: 28px; opacity: .95; }
+  #acto2 .insignia2 .dorsal { display: block; font: 700 2rem/1 Oswald, sans-serif; color: var(--amarillo); }
+  #acto2 .insignia2 .nombre { display: block; font: 700 .72rem Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--texto-suave); }
+  .barra { position: absolute; right: 14px; top: 50%; height: 120px; width: 3px; transform: translateY(-50%); background: rgba(255,255,255,.2); border-radius: 2px; }
+  .barra i { position: absolute; left: 0; right: 0; top: 0; background: var(--rosa); border-radius: 2px; }
+
+  /* ── Acto 3: pabellón 3D ── */
+  /* El acto 3 sube 100svh + el recorrido del fundido (--fundido, lo calcula app.js) y su escena queda fija:
+     así el pabellón ya está colocado y quieto mientras el último fotograma del acto 2 se desvanece encima. */
+  #acto3 { position: relative; z-index: 1; margin-top: calc(-100svh - var(--fundido, 0px)); height: calc(100svh + var(--fundido, 0px)); background: var(--cielo-claro); }
+  #acto3 .escena3 { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; }
+  #acto3 canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+  #acto3 .cabecera3 {
+    position: absolute; left: 0; right: 0; bottom: 28px; text-align: center; color: var(--azul-tinta); padding: 0 16px; pointer-events: none;
+  }
+  #acto3 .cabecera3 h2 { font-family: Oswald, sans-serif; text-transform: uppercase; font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1; }
+  #acto3 .cabecera3 p { margin-top: .4rem; color: var(--azul-tinta); font-weight: 600; text-shadow: 0 1px 8px rgba(255,255,255,.7); }
+  .cargando3 { position: absolute; inset: 0; display: grid; place-items: center; color: var(--azul-noche); font-weight: 700; }
+  .etiquetas { position: absolute; inset: 0; pointer-events: none; }
+  .etiqueta3d {
+    position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 0;
+    background: var(--azul-noche); color: var(--blanco); font: 700 .8rem Inter, sans-serif; box-shadow: 0 8px 20px -6px rgba(7,19,64,.6);
+  }
+  .etiqueta3d::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--rosa); box-shadow: 0 0 0 0 rgba(236,72,153,.7); animation: latido 1.8s infinite; }
+  @keyframes latido { 70% { box-shadow: 0 0 0 10px rgba(236,72,153,0); } 100% { box-shadow: 0 0 0 0 rgba(236,72,153,0); } }
+  .panel {
+    position: absolute; z-index: 10; right: 20px; top: 50%; transform: translate(20px, -50%); opacity: 0; pointer-events: none;
+    width: min(380px, calc(100vw - 32px)); background: var(--blanco); color: var(--texto-oscuro); border-radius: 18px; padding: 1.5rem;
+    box-shadow: 0 30px 60px -20px rgba(7,19,64,.5); transition: opacity .25s ease, transform .25s ease;
+  }
+  .panel.abierto { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+  .panel .elemento { color: var(--rosa); font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  .panel h3 { margin-top: .3rem; font-family: Oswald, sans-serif; text-transform: uppercase; font-size: 1.8rem; color: var(--azul-noche); }
+  .panel p { margin-top: .7rem; line-height: 1.6; color: var(--gris-texto); }
+  .panel .btn { margin-top: 1.1rem; }
+  .panel .cerrar { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--gris-claro); color: var(--azul-tinta); cursor: pointer; display: grid; place-items: center; }
+  @media (max-width: 700px) {
+    .panel { left: 16px; right: 16px; top: auto; bottom: 16px; width: auto; transform: translateY(20px); }
+    .panel.abierto { transform: none; }
+  }
+
+  #final { padding: 4rem 20px 5rem; text-align: center; background: var(--azul-tinta); }
+  #final h2 { font-family: Oswald, sans-serif; text-transform: uppercase; font-size: clamp(2rem, 6vw, 3.2rem); }
+  #final p { margin: .8rem auto 1.6rem; max-width: 32rem; color: var(--texto-suave); line-height: 1.6; }
+  footer { padding: 1.5rem 20px; text-align: center; color: var(--texto-suave); font-size: .85rem; background: var(--tinta-fondo); }
+  footer strong { color: var(--blanco); }
+
+  /* Modo estático: movimiento reducido o sin JavaScript de animación */
+  .estatico #acto2 { display: none; }
+  .jugada-estatica { display: none; }
+  .estatico .jugada-estatica { display: grid; position: relative; background: var(--azul-tinta); }
+  .jugada-estatica img { width: 100%; height: auto; display: block; }
+  .jugada-estatica div { position: absolute; left: 20px; right: 20px; bottom: 24px; text-shadow: 0 4px 24px rgba(0,0,0,.6); }
+  .jugada-estatica h2 { font-family: Oswald, sans-serif; text-transform: uppercase; font-size: clamp(2rem, 7vw, 4.6rem); line-height: 1; }
+  .jugada-estatica p { margin-top: .4rem; font-weight: 600; }
+  .estatico #acto3 { margin-top: 0; height: auto; }
+  .estatico .desliza::after { animation: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .eslogan { transition: none; }
+    .etiqueta3d::before { animation: none; }
+  }
+
+  /* Enlaces de secciones en la cabecera (solo en pantallas anchas) */
+  .nav-cab { display: flex; gap: 1.4rem; font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+  .nav-cab a { color: var(--blanco); text-decoration: none; opacity: .9; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+  .nav-cab a:hover { opacity: 1; color: var(--rosa-texto); }
+  @media (max-width: 900px) { .nav-cab { display: none; } }
+  /* Sobre el contenido del club la cabecera pasa a ser opaca */
+  header { transition: background-color .3s ease, top .3s ease; }
+  header.solida { top: 0; background: rgba(11, 30, 91, .94); backdrop-filter: blur(8px); }
+
+  /* ── Contenido del club: mismo mundo que la experiencia (azul noche, Oswald grande, rosa solo como acento) ── */
+  .club { background: var(--azul-tinta); color: var(--blanco); }
+  .club .envoltura { width: min(1120px, 100% - 40px); margin-inline: auto; }
+  .club .seccion { padding-block: clamp(4.5rem, 10vw, 8rem); scroll-margin-top: 72px; }
+  .club .seccion-noche { background: var(--azul-noche); }
+  .club h2 {
+    font-family: Oswald, Impact, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .01em;
+    font-size: clamp(2.6rem, 7vw, 5rem); line-height: .95; text-wrap: balance; overflow-wrap: break-word;
+  }
+  .club .cabeza { max-width: 44rem; }
+  /* En las secciones a dos columnas el titular baja de tamaño para no partir palabras como «entrenamiento» */
+  .club .pabellon h2, .club .inscripcion h2 { font-size: clamp(2.2rem, 4.2vw, 3.6rem); }
+  .club .cabeza p { margin-top: 1.1rem; max-width: 60ch; font-size: clamp(1.05rem, 2vw, 1.2rem); line-height: 1.6; color: var(--texto-suave); text-wrap: pretty; }
+  .club .cabeza strong { color: var(--blanco); }
+
+  /* Equipos: filas editoriales separadas por una línea, no tarjetas */
+  .club .equipos { list-style: none; padding: 0; margin-top: clamp(2.5rem, 6vw, 4rem); border-top: 1px solid var(--linea); }
+  .club .equipo {
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, 1.4fr); gap: .5rem 2rem; align-items: baseline;
+    padding-block: 1.8rem; border-bottom: 1px solid var(--linea);
+  }
+  .club .equipo h3 { font-family: Oswald, Impact, sans-serif; font-weight: 700; text-transform: uppercase; font-size: clamp(1.7rem, 3.6vw, 2.4rem); line-height: 1; }
+  .club .equipo .meta { color: var(--rosa-texto); font-weight: 600; }
+  .club .equipo p:last-child { color: var(--texto-suave); line-height: 1.6; text-wrap: pretty; }
+  @media (max-width: 760px) { .club .equipo { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Valores: lista de definiciones a dos columnas, sin iconos */
+  .club .valores { margin-top: clamp(2.5rem, 6vw, 4rem); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.6rem 3rem; }
+  .club .valores dt { font-family: Oswald, Impact, sans-serif; font-weight: 700; text-transform: uppercase; font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.05; }
+  .club .valores dd { margin: .5rem 0 0; color: var(--texto-suave); line-height: 1.6; max-width: 36ch; text-wrap: pretty; }
+  @media (max-width: 640px) { .club .valores { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Pabellón: la vista del 3D, la ficha práctica y el enlace al recorrido */
+  .club .pabellon { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .club .foto { margin: 0; }
+  .club .foto img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .6); }
+  .club .foto figcaption { margin-top: .7rem; font-size: .9rem; color: var(--texto-suave); }
+  .club .texto > p { margin-top: 1.1rem; line-height: 1.6; color: var(--texto-suave); max-width: 46ch; }
+  .club .ficha { margin: 1.8rem 0 0; display: grid; gap: 1rem; }
+  .club .ficha dt { font-size: .9rem; font-weight: 600; color: var(--rosa-texto); }
+  .club .ficha dd { margin: .15rem 0 0; line-height: 1.5; }
+  .club .acciones { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; }
+  .club .enlace { display: inline-block; padding-block: .6rem; color: var(--blanco); font-weight: 600; text-underline-offset: .3em; text-decoration-thickness: 2px; text-decoration-color: var(--rosa-texto); }
+  .club .enlace:hover { color: var(--rosa-texto); }
+  @media (max-width: 860px) { .club .pabellon { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Inscripción: texto a la izquierda, formulario a la derecha */
+  .club .inscripcion { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .club .cabeza p + p { margin-top: .9rem; }
+  .club form { display: grid; gap: 1.1rem; }
+  .club .fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.1rem; }
+  .club .campo { display: grid; gap: .4rem; }
+  .club label { font-size: .95rem; font-weight: 600; }
+  .club input, .club select {
+    font: inherit; font-size: 1rem; width: 100%; min-height: 48px; padding: .75rem .9rem; border-radius: 10px;
+    border: 1px solid var(--linea-fuerte); background: var(--azul-tinta); color: var(--blanco);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .club input:hover, .club select:hover { border-color: var(--texto-suave); }
+  .club input:focus-visible, .club select:focus-visible { outline: none; border-color: var(--rosa-texto); box-shadow: 0 0 0 3px var(--amarillo); }
+  .club [aria-invalid="true"] { border-color: var(--rosa-texto); }
+  .club .error { color: var(--rosa-texto); font-size: .9rem; line-height: 1.4; }
+  .club form .btn { justify-self: start; min-height: 48px; padding-inline: 1.8rem; font-size: 1.05rem; }
+  .club .aviso-form { font-size: .9rem; color: var(--texto-suave); }
+  .club .ok:empty { display: none; }
+  .club .ok { padding: 1rem 1.1rem; border-radius: 10px; background: var(--azul-tinta); border: 1px solid var(--linea-fuerte); line-height: 1.5; }
+  @media (max-width: 860px) { .club .inscripcion { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .club .fila { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Pie */
+  .club footer { background: var(--tinta-fondo); color: var(--texto-suave); padding-block: 2.2rem; font-size: .9rem; }
+  .club footer .envoltura { display: flex; flex-wrap: wrap; gap: .6rem 2rem; justify-content: space-between; }
+  .club footer strong { color: var(--blanco); }
+</style>
+</head>
+<body>
+
+<div class="demo" role="note">DEMO · Propuesta de Ozain Giannelli, no es la web oficial del club.</div>
+
+<header>
+  <a class="marca" href="../"><img src="../escudo.svg" alt="" width="30" height="30"> BM VALDEMORO</a>
+  <nav class="nav-cab" aria-label="Secciones"><a href="../#equipos">Equipos</a><a href="../#valores">Valores</a><a href="../#acto3">Pabellón</a></nav>
+  <div class="acciones-cab">
+    <button class="sonido" id="sonido" type="button" aria-pressed="false" aria-label="Activar sonido"></button>
+    <a class="btn" href="../#inscripcion">Apúntate</a>
+  </div>
+</header>
+
+<main>
+  <!-- Acto 1 · vídeo de portada con eslóganes sincronizados -->
+  <section id="acto1" aria-labelledby="titulo-portada">
+    <h1 class="sr" id="titulo-portada">BM Valdemoro: el balonmano de Valdemoro empieza aquí</h1>
+    <img class="poster" src="video/poster.jpg" alt="">
+    <video id="video" muted playsinline loop preload="metadata" poster="video/poster.jpg" aria-hidden="true"></video>
+    <div class="velo"></div>
+    <span class="insignia">Demo · BMV</span>
+    <button class="pausa" id="pausa" type="button" aria-label="Pausar"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
+    <div class="esloganes" id="esloganes" aria-live="polite"></div>
+    <div class="puntos" id="puntos" role="group" aria-label="Eslóganes"></div>
+    <span class="desliza">Desliza</span>
+  </section>
+
+  <!-- Acto 2 · secuencia de fotogramas controlada por el scroll -->
+  <section id="acto2" aria-label="Transición al pabellón">
+    <div class="fijo">
+      <canvas id="lienzo2" aria-hidden="true"></canvas>
+      <div class="texto2" id="texto2"></div>
+      <div class="insignia2" id="insignia2" aria-hidden="true">
+        <img class="lobo" src="../lobo.svg" alt="" width="52" height="52">
+        <div><b class="dorsal" id="dorsal2">11</b><span class="nombre" id="nombre2">BM Valdemoro</span></div>
+        <img class="escudo" src="../escudo.svg" alt="" width="28" height="28">
+      </div>
+      <div class="cine" id="cine2" aria-hidden="true"></div>
+      <div class="destello2" id="destello2" aria-hidden="true"><img src="../escudo.svg" alt="" width="240" height="240"></div>
+      <div class="barra" aria-hidden="true"><i id="barra2"></i></div>
+    </div>
+  </section>
+
+  <!-- Con movimiento reducido el acto 2 se oculta: la jugada se cuenta con un fotograma fijo -->
+  <section class="jugada-estatica" aria-labelledby="t-jugada">
+    <img src="secuencia/1280/f0060.webp" alt="El 11 del BM Valdemoro salta y lanza a portería ante el portero" width="1280" height="720" loading="lazy">
+    <div>
+      <h2 id="t-jugada">Nadie lo para</h2>
+      <p>Un salto. Un disparo. ¡Gol! Y bienvenido al Samaranch.</p>
+    </div>
+  </section>
+
+  <!-- Acto 3 · pabellón 3D interactivo -->
+  <section id="acto3" aria-label="Pabellón interactivo">
+   <div class="escena3" id="escena3">
+    <div class="cargando3" id="cargando3">Cargando el pabellón…</div>
+    <div class="etiquetas" id="etiquetas"></div>
+    <div class="cabecera3">
+      <h2 id="bienvenida3">Bienvenido al pabellón</h2>
+      <p id="indicacion3"></p>
+    </div>
+    <aside class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="panel-titulo" inert>
+      <button class="cerrar" id="panel-cerrar" type="button" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="elemento" id="panel-elemento"></div>
+      <h3 id="panel-titulo"></h3>
+      <p id="panel-texto"></p>
+      <a class="btn" id="panel-accion" href="#"></a>
+    </aside>
+   </div>
+  </section>
+
+  <div class="club">
+  <section class="seccion" id="equipos" aria-labelledby="t-equipos">
+    <div class="envoltura">
+      <div class="cabeza">
+        <h2 id="t-equipos">Equipos y escuelas</h2>
+        <p>Competimos en la Federación Madrileña de Balonmano y llevamos el balonmano a los colegios con nuestras escuelas. Cada equipo es la puerta al siguiente.</p>
+      </div>
+      <ul class="equipos" role="list">
+        <li class="equipo">
+          <h3>Infantil</h3>
+          <p class="meta">Masculino y mixto, de 12 a 13 años</p>
+          <p>Segunda Infantil, con dos equipos, y Tercera Infantil, con otros dos.</p>
+        </li>
+        <li class="equipo">
+          <h3>Infantil femenino</h3>
+          <p class="meta">Femenino, de 12 a 13 años</p>
+          <p>Segunda Infantil Femenina, con dos equipos: la cantera que más crece del club.</p>
+        </li>
+        <li class="equipo">
+          <h3>Balonmano playa</h3>
+          <p class="meta">Femenino, temporada de verano</p>
+          <p>Infantil Femenina Playa, con tres equipos. Arena, sol y mucho ritmo.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="seccion seccion-noche" id="valores" aria-labelledby="t-valores">
+    <div class="envoltura">
+      <div class="cabeza">
+        <h2 id="t-valores">Más que un deporte</h2>
+        <p>El balonmano es contacto, velocidad y decisiones en décimas de segundo. Y no se gana nunca solo.</p>
+      </div>
+      <dl class="valores">
+        <div><dt>Trabajo en equipo</dt><dd>Siete en pista, uno en el banquillo y todos defendiendo juntos.</dd></div>
+        <div><dt>Respeto</dt><dd>Al rival, a los árbitros, a las familias y a quien empieza.</dd></div>
+        <div><dt>Compañerismo</dt><dd>Amistades que empiezan en el vestuario y duran años.</dd></div>
+        <div><dt>Hábitos sanos</dt><dd>Moverse, descansar y comer bien, sin pantallas de por medio.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="seccion" id="pabellon" aria-labelledby="t-pabellon">
+    <div class="envoltura pabellon">
+      <figure class="foto">
+        <img src="img/pabellon-aereo.webp" alt="Vista general del pabellón: pista de parqué con líneas negras, gradas de asientos turquesa, paredes de ladrillo y el marcador del club" width="1600" height="894" loading="lazy" decoding="async">
+        <figcaption>Recreación del pabellón, la misma vista con la que se abre el recorrido en 3D.</figcaption>
+      </figure>
+      <div class="texto">
+        <h2 id="t-pabellon">Pabellón Juan Antonio Samaranch</h2>
+        <p>Entrenamos y jugamos en el Complejo Deportivo Paseo del Prado, en pleno Valdemoro.</p>
+        <dl class="ficha">
+          <div><dt>Dirección</dt><dd>Paseo del Prado, 26, 28341 Valdemoro (Madrid)</dd></div>
+          <div><dt>Entrenamientos</dt><dd>Horarios por confirmar con el club</dd></div>
+          <div><dt>Equipaciones</dt><dd>Primera: blanca y azul celeste con el lobo del club, pantalón azul marino. Segunda: por confirmar con el club</dd></div>
+        </dl>
+        <div class="acciones">
+          <a class="btn" href="https://www.openstreetmap.org/search?query=Paseo%20del%20Prado%2026%2C%20Valdemoro" target="_blank" rel="noopener">Cómo llegar<span class="sr"> (se abre en otra pestaña)</span></a>
+          <a class="enlace" href="../#acto3">Recorrerlo en 3D</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion-noche" id="inscripcion" aria-labelledby="t-inscripcion">
+    <div class="envoltura inscripcion">
+      <div class="cabeza">
+        <h2 id="t-inscripcion">Ven a probar un entrenamiento</h2>
+        <p>Sin compromiso. Déjanos tus datos y te contamos qué equipo encaja con la edad de tu hijo o hija, los horarios y las cuotas.</p>
+        <p><strong>¿Nunca has jugado?</strong> Perfecto: todos empezamos con el primer&nbsp;pase.</p>
+      </div>
+      <form id="formulario" novalidate>
+        <div class="campo">
+          <label for="f-nombre">Nombre de la persona adulta</label>
+          <input id="f-nombre" name="nombre" autocomplete="name" required aria-describedby="e-nombre">
+          <p class="error" id="e-nombre" hidden>Escribe tu nombre para que el club sepa con quién hablar.</p>
+        </div>
+        <div class="fila">
+          <div class="campo">
+            <label for="f-telefono">Teléfono</label>
+            <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9 \+\(\)\-]{9,}" aria-describedby="e-telefono">
+            <p class="error" id="e-telefono" hidden>Escribe un teléfono de al menos 9 cifras.</p>
+          </div>
+          <div class="campo">
+            <label for="f-anio">Año de nacimiento</label>
+            <select id="f-anio" name="anio" required aria-describedby="e-anio">
+              <option value="">Elige…</option>
+              <option>2019 o después</option><option>2017-2018</option><option>2015-2016</option>
+              <option>2013-2014</option><option>2011-2012</option><option>2010 o antes</option>
+            </select>
+            <p class="error" id="e-anio" hidden>Elige el año de nacimiento para saber en qué equipo encaja.</p>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="f-modalidad">Modalidad</label>
+          <select id="f-modalidad" name="modalidad">
+            <option>Masculino</option><option>Femenino</option><option>Balonmano playa</option><option>Aún no lo sé</option>
+          </select>
+        </div>
+        <button class="btn" type="submit">Quiero probar</button>
+        <p class="aviso-form">Formulario de demostración: no envía ni guarda ningún dato.</p>
+        <p class="ok" id="ok" role="status"></p>
+      </form>
+    </div>
+  </section>
+  </div>
+</main>
+
+<div class="club">
+<footer>
+  <div class="envoltura">
+    <span><strong>BM Valdemoro</strong> · Demo no oficial</span>
+    <span>Propuesta de <strong>Ozain Giannelli</strong> · 2026</span>
+  </div>
+</footer>
+</div>
+
+<script>
+  // Formulario de demostración: valida los campos obligatorios y no envía nada
+  (function () {
+    var form = document.getElementById('formulario'), ok = document.getElementById('ok');
+    function revisar(campo) {
+      var error = document.getElementById('e-' + campo.name);
+      var malo = !campo.checkValidity();
+      campo.setAttribute('aria-invalid', malo ? 'true' : 'false');
+      if (error) error.hidden = !malo;
+      return !malo;
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var campos = [].slice.call(form.querySelectorAll('[required]'));
+      var primeroMalo = null;
+      campos.forEach(function (c) { if (!revisar(c) && !primeroMalo) primeroMalo = c; });
+      if (primeroMalo) { ok.textContent = ''; primeroMalo.focus(); return; }
+      ok.textContent = '¡Gracias! En la versión real, el club te llamaría en unos días para proponerte un entrenamiento.';
+      form.reset();
+      campos.forEach(function (c) { c.removeAttribute('aria-invalid'); });
+    });
+    // Tras un error, cada campo se revisa al corregirlo
+    form.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid') === 'true') revisar(e.target); });
+    form.addEventListener('change', function (e) { if (e.target.getAttribute('aria-invalid') === 'true') revisar(e.target); });
+  })();
+  // Cabecera opaca sobre el contenido del club
+  (function () {
+    var cab = document.querySelector('header'), club = document.querySelector('.club');
+    function revisar() { cab.classList.toggle('solida', club.getBoundingClientRect().top < 80); }
+    addEventListener('scroll', revisar, { passive: true }); revisar();
+  })();
+  // Enlaces «../#seccion»: con <base href="inmersiva/"> apuntan a la portada; se desplaza sin recargar aunque la URL lleve parámetros
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="../#"]');
+    if (!a) return;
+    var destino = document.getElementById(a.getAttribute('href').slice(4));
+    if (!destino) return;
+    e.preventDefault();
+    destino.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', location.pathname + location.search + '#' + destino.id);
+  });
+</script>
+<script type="module" src="app.js?v=20261121c"></script>
+</body>
+</html>
