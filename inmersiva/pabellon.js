@@ -124,50 +124,131 @@ function porteria(lado) {
   return grupo;
 }
 
+// Grada como la del vídeo del acto 2: escalones de hormigón y 4 bloques de asientos sueltos con respaldo,
+// separados por 3 pasillos. Devuelve el grupo y la lista de asientos (para sentar al público).
+const PASILLOS = [-8.6, 0, 8.6];
 function gradas() {
   const grupo = new THREE.Group();
   const turquesa = new THREE.MeshStandardMaterial({ color: C.asiento, roughness: .45 });
   const hormigon = new THREE.MeshStandardMaterial({ color: C.hormigon, roughness: .9 });
+  const asientos = [];
   for (let f = 0; f < 6; f++) {
     const escalon = new THREE.Mesh(new THREE.BoxGeometry(34, .45, .9), hormigon);
     escalon.position.set(0, .225 + f * .45, -13.2 - f * .9);
-    const asientos = new THREE.Mesh(new THREE.BoxGeometry(33, .18, .45), turquesa);
-    asientos.position.set(0, .54 + f * .45, -13.3 - f * .9);
-    grupo.add(escalon, asientos);
-  }
-  return grupo;
-}
-
-// Público: figuras sencillas (cuerpo + cabeza) en ~60 % de los asientos, con ropa variada y algunas camisetas del club.
-// Devuelve el grupo y animar(t, animo): con animo > 0 saltan y celebran; en reposo apenas se mueven.
-function publico() {
-  const ropa = ['#F2F2F2', '#1E3A8A', '#8FC1EA', '#8FC1EA', '#D62828', '#2B2B2B', '#7A5230', '#E9C46A', '#3C6E47', '#9CA3AF', '#5B7DB1', '#C2410C'];
-  const piel = ['#F1C9A5', '#E0AC86', '#C68863', '#8D5A3B', '#F5D6BC'];
-  const sitios = [];
-  for (let f = 0; f < 6; f++) {
+    grupo.add(escalon);
     for (let x = -16.2; x <= 16.2; x += .55) {
-      if (Math.random() < .6) sitios.push({ x: x + (Math.random() - .5) * .08, y: .63 + f * .45, z: -13.3 - f * .9, fase: Math.random() * Math.PI * 2 });
+      if (PASILLOS.some(p => Math.abs(x - p) < .62)) continue;
+      asientos.push({ x, y: .45 + f * .45, z: -13.3 - f * .9 });
     }
   }
-  const cuerpos = new THREE.InstancedMesh(new THREE.BoxGeometry(.36, .5, .24), new THREE.MeshStandardMaterial({ roughness: .85 }), sitios.length);
-  const cabezas = new THREE.InstancedMesh(new THREE.SphereGeometry(.12, 12, 8), new THREE.MeshStandardMaterial({ roughness: .7 }), sitios.length);
-  const color = new THREE.Color();
-  sitios.forEach((s, i) => {
-    cuerpos.setColorAt(i, color.set(ropa[Math.floor(Math.random() * ropa.length)]));
-    cabezas.setColorAt(i, color.set(piel[Math.floor(Math.random() * piel.length)]));
-  });
-  cuerpos.castShadow = true;
-  const grupo = new THREE.Group(); grupo.add(cuerpos, cabezas);
+  const banco = new THREE.InstancedMesh(new THREE.BoxGeometry(.46, .07, .38), turquesa, asientos.length);
+  const respaldo = new THREE.InstancedMesh(new THREE.BoxGeometry(.46, .34, .05), turquesa, asientos.length);
   const m = new THREE.Object3D();
-  function animar(t, animo) {
-    sitios.forEach((s, i) => {
-      const salto = animo * Math.max(0, Math.sin(t * 7 + s.fase * 3)) * .22 + Math.sin(t * 1.3 + s.fase) * .008;
-      m.position.set(s.x, s.y + .25 + salto, s.z); m.scale.setScalar(1); m.rotation.set(0, 0, 0); m.updateMatrix();
-      cuerpos.setMatrixAt(i, m.matrix);
-      m.position.y = s.y + .62 + salto; m.updateMatrix();
-      cabezas.setMatrixAt(i, m.matrix);
-    });
-    cuerpos.instanceMatrix.needsUpdate = cabezas.instanceMatrix.needsUpdate = true;
+  asientos.forEach((a, i) => {
+    m.position.set(a.x, a.y + .14, a.z); m.updateMatrix(); banco.setMatrixAt(i, m.matrix);
+    m.position.set(a.x, a.y + .3, a.z - .2); m.rotation.x = -.12; m.updateMatrix(); respaldo.setMatrixAt(i, m.matrix);
+    m.rotation.x = 0;
+  });
+  grupo.add(banco, respaldo);
+  // peldaños de los pasillos: medio escalón más, como en las gradas reales
+  PASILLOS.forEach(p => { for (let f = 0; f < 6; f++) {
+    const peldano = new THREE.Mesh(new THREE.BoxGeometry(1.1, .225, .45), hormigon);
+    peldano.position.set(p, .45 + f * .45 + .11, -12.98 - f * .9); grupo.add(peldano);
+  } });
+  return { grupo, asientos };
+}
+
+// Un espectador sentado visto de frente, pintado en un canvas (128×192 = 0,6×0,9 m): sombreado de luz cenital,
+// brazos, cuello, pelo variado. A la distancia de la cámara se lee como público real y no como bloques.
+function pintarEspectador(g, r) {
+  const ropa = ['#F2F2F2', '#1E3A8A', '#8FC1EA', '#D62828', '#2B2B2B', '#7A5230', '#E9C46A', '#3C6E47', '#9CA3AF', '#5B7DB1', '#C2410C', '#4B5563', '#0F2A6B', '#B91C1C'];
+  const piel = ['#F1C9A5', '#E0AC86', '#C68863', '#8D5A3B', '#F5D6BC', '#A86B47'];
+  const pelo = ['#1C1410', '#3B2A1E', '#5A3E2B', '#8A6A45', '#C9A46A', '#2B2B2B', '#6B6B6B', '#D9D2C5'];
+  const elegir = a => a[Math.floor(r() * a.length)];
+  const tela = elegir(ropa), tez = elegir(piel), cabello = elegir(pelo);
+  const club = r() < .22, capucha = !club && r() < .18, gorra = r() < .14, largo = !gorra && r() < .38, calvo = !gorra && !largo && r() < .08;
+  const sombra = (c, k) => { const v = parseInt(c.slice(1), 16), f = n => Math.round(((v >> n) & 255) * k); return `rgb(${f(16)},${f(8)},${f(0)})`; };
+  const ancho = 96 + r() * 16, cx = 64 + (r() - .5) * 4, hombros = 86 + r() * 6, cabezaY = 48 + r() * 6;
+  g.filter = 'blur(.6px)';
+  // torso y brazos (la fila de delante tapa la parte de abajo)
+  const torso = g.createLinearGradient(0, hombros - 6, 0, 192);
+  const base = club ? '#F4F5F7' : tela;
+  torso.addColorStop(0, sombra(base, 1.08)); torso.addColorStop(.35, base); torso.addColorStop(1, sombra(base, .55));
+  g.fillStyle = torso;
+  g.beginPath();
+  g.moveTo(cx - ancho / 2 - 4, 192);
+  g.quadraticCurveTo(cx - ancho / 2 - 2, hombros + 4, cx - ancho / 2 + 14, hombros - 4);
+  g.lineTo(cx + ancho / 2 - 14, hombros - 4);
+  g.quadraticCurveTo(cx + ancho / 2 + 2, hombros + 4, cx + ancho / 2 + 4, 192);
+  g.closePath(); g.fill();
+  if (club) { g.fillStyle = '#1E3A8A'; g.fillRect(cx - ancho / 2 + 6, hombros + 6, ancho - 12, 10); g.fillRect(cx - 9, hombros + 30, 18, 18); }
+  if (capucha) { g.fillStyle = sombra(tela, .8); g.beginPath(); g.ellipse(cx, hombros - 2, 26, 9, 0, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = 'rgba(0,0,0,.22)';   // pliegue de los brazos
+  g.fillRect(cx - ancho / 2 + 10, hombros + 10, 3, 192 - hombros); g.fillRect(cx + ancho / 2 - 13, hombros + 10, 3, 192 - hombros);
+  // cuello y cabeza
+  g.fillStyle = sombra(tez, .8); g.fillRect(cx - 8, cabezaY + 16, 16, hombros - cabezaY - 14);
+  const cara = g.createRadialGradient(cx - 4, cabezaY - 7, 4, cx, cabezaY, 29);
+  cara.addColorStop(0, sombra(tez, 1.07)); cara.addColorStop(1, sombra(tez, .78));
+  g.fillStyle = cara; g.beginPath(); g.ellipse(cx, cabezaY, 19, 24, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(40,25,15,.35)';   // cuencas de los ojos: solo una insinuación
+  g.fillRect(cx - 10, cabezaY - 4, 7, 3); g.fillRect(cx + 3, cabezaY - 4, 7, 3);
+  // pelo / gorra
+  g.fillStyle = cabello;
+  if (gorra) {
+    g.fillStyle = r() < .5 ? '#1E3A8A' : elegir(ropa);
+    g.beginPath(); g.ellipse(cx, cabezaY - 13, 21, 14, 0, Math.PI, 0); g.fill();
+    g.fillRect(cx - 21, cabezaY - 14, 42, 6);
+  } else if (!calvo) {
+    g.beginPath(); g.ellipse(cx, cabezaY - 10, 21, 17, 0, Math.PI * 1.02, -.02); g.fill();
+    if (largo) { g.beginPath(); g.moveTo(cx - 19, cabezaY - 8); g.quadraticCurveTo(cx - 24, cabezaY + 22, cx - 16, hombros + 8); g.lineTo(cx - 12, cabezaY + 4); g.fill();
+                 g.beginPath(); g.moveTo(cx + 19, cabezaY - 8); g.quadraticCurveTo(cx + 24, cabezaY + 22, cx + 16, hombros + 8); g.lineTo(cx + 12, cabezaY + 4); g.fill(); }
+  }
+  // oclusión del asiento de delante, para que se asiente en la grada
+  const pie = g.createLinearGradient(0, 160, 0, 192);
+  pie.addColorStop(0, 'rgba(0,0,0,0)'); pie.addColorStop(1, 'rgba(0,0,0,.45)');
+  g.filter = 'none'; g.globalCompositeOperation = 'source-atop'; g.fillStyle = pie; g.fillRect(0, 150, 128, 42);
+  g.globalCompositeOperation = 'source-over';
+}
+
+// Público en ~60 % de los asientos: 24 personas distintas repartidas en 24 InstancedMesh (una textura cada una).
+// Cada silueta mira siempre a la cámara (si no, vista desde arriba se aplasta).
+// Devuelve el grupo y animar(t, animo, camara): con animo > 0 saltan y celebran; en reposo apenas se mueven.
+function publico(asientos) {
+  let semilla = 11;
+  const r = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+  const VARIANTES = 24;
+  const sitios = asientos.filter(() => r() < .6).map(a => ({
+    x: a.x + (r() - .5) * .06, y: a.y + .17, z: a.z, fase: r() * Math.PI * 2,
+    escala: .92 + r() * .16, giro: (r() - .5) * .08, v: Math.floor(r() * VARIANTES) }));
+  const geo = new THREE.PlaneGeometry(.6, .9); geo.translate(0, .45, 0);
+  const grupo = new THREE.Group();
+  const capas = [];
+  for (let v = 0; v < VARIANTES; v++) {
+    const mios = sitios.filter(s => s.v === v);
+    if (!mios.length) continue;
+    const c = document.createElement('canvas'); c.width = 128; c.height = 192;
+    pintarEspectador(c.getContext('2d'), r);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .5, roughness: .9, side: THREE.DoubleSide });
+    const malla = new THREE.InstancedMesh(geo, mat, mios.length);
+    malla.castShadow = true;
+    malla.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .5 });
+    grupo.add(malla);
+    capas.push({ malla, mios });
+  }
+  const m = new THREE.Object3D(), balanceo = new THREE.Quaternion(), eje = new THREE.Vector3(0, 0, 1);
+  function animar(t, animo, camara) {
+    for (const { malla, mios } of capas) {
+      mios.forEach((s, i) => {
+        const salto = animo * Math.max(0, Math.sin(t * 7 + s.fase * 3)) * .22 + Math.sin(t * 1.3 + s.fase) * .006;
+        m.position.set(s.x, s.y - .05 + salto, s.z + .02);
+        if (camara) m.quaternion.copy(camara.quaternion); else m.quaternion.identity();
+        m.quaternion.multiply(balanceo.setFromAxisAngle(eje, s.giro + animo * Math.sin(t * 5 + s.fase) * .05));
+        m.scale.setScalar(s.escala); m.updateMatrix();
+        malla.setMatrixAt(i, m.matrix);
+      });
+      malla.instanceMatrix.needsUpdate = true;
+    }
   }
   animar(0, 0);
   return { grupo, animar };
@@ -247,12 +328,12 @@ export function iniciarPabellon(seccion, datos, { movimientoReducido }) {
   proteccion(44, -29.92, -2, Math.PI / 2); proteccion(44, 29.92, -2, -Math.PI / 2);
   // Rótulo del pabellón (letras azul marino sobre el ladrillo)
   const rotulo = new THREE.Mesh(new THREE.PlaneGeometry(16, 2.4), new THREE.MeshBasicMaterial({ map: texturaTexto(['PABELLÓN JUAN ANTONIO SAMARANCH'], { ancho: 2048, alto: 300, fondo: null, colores: ['#0B1E5B'], tam: [150] }), transparent: true }));
-  rotulo.position.set(0, 10.6, -23.85); escena.add(rotulo);
+  rotulo.position.set(0, 12.2, -23.85); escena.add(rotulo); // por encima del marcador (arriba llega a 9,5 m)
 
   const porterias = [porteria(-1), porteria(1)];
   porterias.forEach(p => { p.traverse(o => o.castShadow = true); escena.add(p); });
-  const grada = gradas(); grada.traverse(o => { o.castShadow = true; o.receiveShadow = true; }); escena.add(grada);
-  const aficion = publico(); grada.add(aficion.grupo); // dentro de la grada: al tocar el público también se abre «Gradas»
+  const { grupo: grada, asientos } = gradas(); grada.traverse(o => { o.castShadow = true; o.receiveShadow = true; }); escena.add(grada);
+  const aficion = publico(asientos); grada.add(aficion.grupo); // dentro de la grada: al tocar el público también se abre «Gradas»
   let animo = 0; // 1 = el público celebra; decae solo
   const banquilloLocal = banquillo(-4), banquilloVisitante = banquillo(4);
   escena.add(banquilloLocal, banquilloVisitante);
@@ -284,7 +365,7 @@ export function iniciarPabellon(seccion, datos, { movimientoReducido }) {
   const anclas = {
     banquillo: new THREE.Vector3(-4, 2.2, 11.5),
     gradas: new THREE.Vector3(-8, 4.2, -15.5),
-    marcador: new THREE.Vector3(0, 10, -20.5),
+    marcador: new THREE.Vector3(0, 5.9, -20.5), // la etiqueta queda bajo el marcador (abajo llega a 6,9 m), no sobre el rótulo
     porteria: new THREE.Vector3(-20, 2.6, 0),
     playa: new THREE.Vector3(28.5, 6.2, 6),
   };
@@ -389,8 +470,10 @@ export function iniciarPabellon(seccion, datos, { movimientoReducido }) {
     camara.lookAt(mirada);
     if (!movimientoReducido) {
       balon.position.y = .3 + Math.abs(Math.sin(t * 2.2)) * .5;
-      aficion.animar(t, animo);
+      aficion.animar(t, animo, camara);
       animo *= .992;
+    } else {
+      aficion.animar(0, 0, camara); // quietos, pero mirando a la cámara
     }
     renderer.render(escena, camara);
     // Etiquetas HTML sobre los puntos 3D

@@ -52,7 +52,7 @@
     "_nota_video": "Bucle de 5 s (Seedance 2.5, 2026-11-17). Los eslóganes usan un reloj interno de «duracion» segundos."
   },
   "acto2": {
-    "_nota": "Plano de Seedance 2.5 (2026-11-18): 5 s a 24 fps = 121 fotogramas, base 0. Fintas f0-40, salto y lanzamiento f40-64, parada fallida f64-80, celebración f80-95, corte a la vista aérea (= CAM_FINAL) f96-120.",
+    "_nota": "Plano de Seedance 2.5 (2026-11-18): 5 s a 24 fps = 121 fotogramas, base 0. Fintas f0-40, salto y lanzamiento f40-64, parada fallida f64-80, celebración f80-90, corte a la vista aérea (= CAM_FINAL) f91-120.",
     "carpetas": {
       "escritorio": "secuencia/1280/",
       "movil": "secuencia/832/"
@@ -96,8 +96,8 @@
       "desde": 0.93
     },
     "destello": {
-      "_nota": "Corte entre f0095 y f0096 (95,5/120 = 0,796); ancho = medio recorrido del destello",
-      "centro": 0.796,
+      "_nota": "Corte entre f0090 y f0091 (90,5/120 = 0,754, medido por diferencia entre fotogramas el 2026-12-03); ancho = medio recorrido del destello",
+      "centro": 0.754,
       "ancho": 0.035
     },
     "foco_vertical": {
@@ -140,11 +140,11 @@
           0.65
         ],
         [
-          95,
+          90,
           0.6
         ],
         [
-          96,
+          91,
           0.55
         ],
         [

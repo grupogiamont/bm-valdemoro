@@ -2,7 +2,7 @@
 const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (movimientoReducido) document.documentElement.classList.add('estatico');
 
-const config = await fetch('config.json?v=20261121c').then(r => r.json());
+const config = await fetch('config.json?v=20261203d').then(r => r.json());
 
 // ───────────── Acto 1 ─────────────
 // Reloj de los eslóganes: interno, con la duración de config. El vídeo de portada es un bucle corto (5 s)
@@ -288,7 +288,7 @@ new IntersectionObserver(async (ent, obs) => {
   if (!ent[0].isIntersecting) return;
   obs.disconnect();
   try {
-    const { iniciarPabellon } = await import('./pabellon.js?v=20261121c');  // versión: evita la caché tras cada cambio
+    const { iniciarPabellon } = await import('./pabellon.js?v=20261203c');  // versión: evita la caché tras cada cambio
     iniciarPabellon(document.getElementById('escena3'), config.acto3, { movimientoReducido });
   } catch (err) {
     console.error(err);
