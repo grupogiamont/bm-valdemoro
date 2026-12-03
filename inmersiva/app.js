@@ -288,10 +288,10 @@ new IntersectionObserver(async (ent, obs) => {
   if (!ent[0].isIntersecting) return;
   obs.disconnect();
   try {
-    const { iniciarPabellon } = await import('./pabellon.js?v=20261203c');  // versión: evita la caché tras cada cambio
+    const { iniciarPabellon } = await import('./pabellon_real.js?v=20261203i');  // imagen real + bucle H3 (el 3D sigue en pabellon.js)
     iniciarPabellon(document.getElementById('escena3'), config.acto3, { movimientoReducido });
   } catch (err) {
     console.error(err);
-    document.getElementById('cargando3').textContent = 'No se pudo cargar el pabellón 3D en este dispositivo.';
+    document.getElementById('cargando3').textContent = 'No se pudo cargar el pabellón en este dispositivo.';
   }
 }, { rootMargin: '150% 0px' }).observe(seccion3);  // pronto: debe estar listo antes del fundido del acto 2

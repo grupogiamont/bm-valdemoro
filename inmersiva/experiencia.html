@@ -8,7 +8,7 @@
 <meta name="description" content="Demo de experiencia inmersiva para el Club Balonmano Valdemoro, propuesta de Ozain Giannelli. No es la web oficial del club.">
 <meta name="theme-color" content="#071340">
 <link rel="icon" type="image/svg+xml" href="../escudo.svg">
-<link rel="preload" href="config.json?v=20261121c" as="fetch" crossorigin>
+<link rel="preload" href="config.json?v=20261203d" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
@@ -147,10 +147,13 @@
   #acto3 { position: relative; z-index: 1; margin-top: calc(-100svh - var(--fundido, 0px)); height: calc(100svh + var(--fundido, 0px)); background: var(--cielo-claro); }
   #acto3 .escena3 { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; }
   #acto3 canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+  #acto3 .medio3 { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 25%; touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
+  #acto3 .bucle3 { pointer-events: none; opacity: 0; transition: opacity .8s ease; }
+  #acto3 .bucle3.visible { opacity: 1; }
   #acto3 .cabecera3 {
     position: absolute; left: 0; right: 0; bottom: 28px; text-align: center; color: var(--azul-tinta); padding: 0 16px; pointer-events: none;
   }
-  #acto3 .cabecera3 h2 { font-family: Oswald, sans-serif; text-transform: uppercase; font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1; }
+  #acto3 .cabecera3 h2 { font-family: Oswald, sans-serif; text-transform: uppercase; font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1; text-shadow: 0 0 18px rgba(255,255,255,.85), 0 1px 4px rgba(255,255,255,.7); }
   #acto3 .cabecera3 p { margin-top: .4rem; color: var(--azul-tinta); font-weight: 600; text-shadow: 0 1px 8px rgba(255,255,255,.7); }
   .cargando3 { position: absolute; inset: 0; display: grid; place-items: center; color: var(--azul-noche); font-weight: 700; }
   .etiquetas { position: absolute; inset: 0; pointer-events: none; }
@@ -278,6 +281,6 @@
 
 <footer>Propuesta de <strong>Ozain Giannelli</strong> · 2026 · Demo no oficial · Escudo y contenidos provisionales</footer>
 
-<script type="module" src="app.js?v=20261203d"></script>
+<script type="module" src="app.js?v=20261203i"></script>
 </body>
 </html>
